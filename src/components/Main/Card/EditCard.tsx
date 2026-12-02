@@ -159,10 +159,17 @@ const EditCard = () => {
     deleteOk(`/api/card/${card.id}`).then((ok) => {
       if (ok) {
         setDeleting(false);
-        navigate("/deck/edit", { state: { deck: deck } });
+        navigate("/deck/edit", {
+          state: {
+            deck: {
+              ...deck,
+              cards: (deck?.cards ?? []).filter((c) => c.id !== card.id),
+            },
+          },
+        });
       } else {
         setDeleting(false);
-        alert("Failed to delete user");
+        alert("Failed to delete card");
       }
     });
   };

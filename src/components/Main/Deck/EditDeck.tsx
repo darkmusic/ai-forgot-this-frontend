@@ -52,8 +52,8 @@ const PRESENTATION_CONFIG_PLACEHOLDER = `{
   }
 }`;
 
-const CardTable = (p: { cards: Card[]; deck: Deck }) => {
-  const { cards, deck } = p;
+const CardTable = (p: { cards: Card[]; deck: Deck; onDelete: (card: Card) => void }) => {
+  const { cards, deck, onDelete } = p;
   const navigate = useNavigate();
   return (
     <table className="table deck-cards-table">
@@ -156,9 +156,7 @@ const CardTable = (p: { cards: Card[]; deck: Deck }) => {
               |
               <a
                 className={"link-pointer"}
-                onClick={() =>
-                  navigate("/card/delete", { state: { deck, card: c } })
-                }
+                onClick={() => onDelete(c)}
               >
                 Delete
               </a>
@@ -326,6 +324,27 @@ const EditDeck = () => {
         setDeleting(false);
         alert("Failed to delete deck");
       }
+    });
+  };
+
+  const handleDeleteCard = async (card: Card) => {
+    if (card.id == null) return;
+    if (!confirm(`Are you sure you want to delete card ${card.id}?`)) return;
+
+    const ok = await deleteOk(`/api/card/${card.id}`);
+    if (!ok) {
+      alert("Failed to delete card");
+      return;
+    }
+
+    navigate("/deck/edit", {
+      replace: true,
+      state: {
+        deck: {
+          ...deck,
+          cards: (deck.cards ?? []).filter((c) => c.id !== card.id),
+        },
+      },
     });
   };
 
@@ -573,7 +592,7 @@ const EditDeck = () => {
       <br />
 
       {deck.id !== null && deck.id > 0 && (
-        <CardTable cards={filteredCards} deck={deck} />
+        <CardTable cards={filteredCards} deck={deck} onDelete={handleDeleteCard} />
       )}
     </div>
   );
