@@ -1,5 +1,5 @@
 import TagWidget from "./TagWidget.tsx";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 import { Tag } from "../../../constants/data/data.ts";
 import { TagMatchMode, TagSuggestionScope } from "./TagWidget.tsx";
 
@@ -36,26 +36,13 @@ const SearchAndFilterWidget = (props: SearchAndFilterProps) => {
     disabled = false,
   } = props;
 
-  // Keep local input state so typing a single character doesn't trigger expensive filtering.
-  const [draftSearchText, setDraftSearchText] = useState(searchText);
-
-  useEffect(() => {
-    setDraftSearchText(searchText);
-  }, [searchText]);
+  // Keep the first character visible while the parent filter is inactive.
+  const [pendingCharacter, setPendingCharacter] = useState("");
 
   const handleSearchChange = (nextValue: string) => {
-    setDraftSearchText(nextValue);
-
-    // Only propagate to the parent filter when:
-    // - empty (clear filter)
-    // - 2+ characters (meaningful search)
-    // For 1 character, treat as "no filter" to avoid performance issues on large result sets.
-    if (nextValue.length === 1) {
-      setSearchText("");
-      return;
-    }
-
-    setSearchText(nextValue);
+    const isSingleCharacter = nextValue.length === 1;
+    setPendingCharacter(isSingleCharacter ? nextValue : "");
+    setSearchText(isSingleCharacter ? "" : nextValue);
   };
 
   return (
@@ -72,7 +59,7 @@ const SearchAndFilterWidget = (props: SearchAndFilterProps) => {
             <input
               type="text"
               className="search-and-filter-search-input"
-              value={draftSearchText}
+              value={searchText || pendingCharacter}
               onChange={(e) => handleSearchChange(e.target.value)}
               disabled={disabled}
             />
