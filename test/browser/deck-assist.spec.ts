@@ -117,6 +117,28 @@ test("draft edits invalidate duplicate proposals", async ({ page }) => {
   await expect(page.getByLabel("Duplicate suggestions")).not.toBeVisible();
 });
 
+test("editing a search down to one character keeps it visible and clears the filter", async ({ page }) => {
+  const search = page.locator(".bulk-entry-filter .search-and-filter-search-input");
+  await search.fill("Wa");
+  await expect(tableRows(page)).toHaveCount(1);
+  await search.press("End");
+  await search.press("Backspace");
+  await expect(tableRows(page)).toHaveCount(3);
+  await expect(search).toHaveValue("W");
+  await search.press("a");
+  await expect(search).toHaveValue("Wa");
+  await expect(tableRows(page)).toHaveCount(1);
+
+  await search.fill("F");
+  await expect(tableRows(page)).toHaveCount(3);
+  await expect(search).toHaveValue("F");
+  await search.press("r");
+  await expect(tableRows(page)).toHaveCount(2);
+  await search.clear();
+  await expect(search).toHaveValue("");
+  await expect(tableRows(page)).toHaveCount(3);
+});
+
 test("AI includes filtered cards and excludes pending deletions", async ({ page }) => {
   await page.locator(".bulk-entry-filter input").first().fill("Water");
   await expect(tableRows(page)).toHaveCount(1);
